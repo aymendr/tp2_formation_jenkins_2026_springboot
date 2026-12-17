@@ -1,38 +1,50 @@
 pipeline {
-  agent none
-  tools {
-    maven 'maven3'
-  }
-  options {
-    timestamps()
-    disableConcurrentBuilds()
-  }
+    agent any
 
-  stages {
-
-    stage('clean test') {
-
-      steps {
-        sh '''
-          mvn -B clean test
-        '''
-      }
-      post {
-        always {
-          junit allowEmptyResults: true, testResults: '**/target/surefire-reports/*.xml'
-        }
-      }
+    tools {
+        // Doit correspondre au nom exact déclaré dans Jenkins > Manage Jenkins > Tools > Maven
+        maven 'maven3'
     }
 
-    stage('package') {
-      steps {
-        sh 'mvn -B -DskipTests package'
-      }
-      post {
+    options {
+        // Garde uniquement les 10 derniers builds pour éviter de saturer le disque
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+        timestamps()
+    }
+
+    stages {
+        stage('Build & Package') {
+            steps {
+                sh 'mvn clean package'
+            }
+        }
+
+        stage('Test') {
+            steps {
+                // Exécute les tests (si non déjà lancés) et publie les rapports XML Surefire
+                sh 'mvn test'
+            }
+            post {
+                always {
+                    junit 'target/surefire-reports/*.xml'
+                }
+            }
+        }
+
+        stage('Archive JAR') {
+            steps {
+                archiveArtifacts artifacts: 'target/*.jar',
+                                 fingerprint: true
+            }
+        }
+    }
+
+    post {
         success {
-          archiveArtifacts artifacts: '**/target/*.jar', fingerprint: true
+            echo 'Pipeline réussie : compilation, tests et archivage du JAR terminés.'
         }
-      }
+        failure {
+            echo 'La pipeline a échoué. Vérifiez les logs ou les rapports de tests.'
+        }
     }
-  }
 }
