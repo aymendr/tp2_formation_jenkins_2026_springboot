@@ -1,28 +1,19 @@
 pipeline {
   agent none
-
+  tools {
+    maven 'maven3'
+  }
   options {
     timestamps()
     disableConcurrentBuilds()
   }
 
   stages {
-    stage('Checkout') {
-      agent any
-      steps {
-        checkout scm
-      }
-    }
 
     stage('clean test') {
-      agent {
-        docker {
-          image 'maven:3.9-eclipse-temurin-17'
-        }
-      }
+
       steps {
         sh '''
-          java -version
           mvn -B clean test
         '''
       }
@@ -34,11 +25,6 @@ pipeline {
     }
 
     stage('package') {
-      agent {
-        docker {
-          image 'maven:3.9-eclipse-temurin-17'
-        }
-      }
       steps {
         sh 'mvn -B -DskipTests package'
       }
