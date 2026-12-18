@@ -27,7 +27,17 @@ pipeline {
                 }
             }
         }
-
+        stage("build & SonarQube analysis") {
+            agent any
+            steps {
+              withSonarQubeEnv('sonarqube') {
+                sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+                -Dsonar.projectKey=tp2_formation_jenkins_2026 \
+                -Dsonar.host.url="$SONAR_HOST_URL" \
+                -Dsonar.token="$SONAR_TOKEN"'
+              }
+            }
+        }  
         stage('Controle Couverture JaCoCo') {
             steps {
                 sh 'mvn -B jacoco:check'
@@ -49,17 +59,7 @@ pipeline {
                                  fingerprint: true
             }
         }
-        stage("build & SonarQube analysis") {
-            agent any
-            steps {
-              withSonarQubeEnv('sonarqube') {
-                sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
-                -Dsonar.projectKey=tp2_formation_jenkins_2026 \
-                -Dsonar.host.url="$SONAR_HOST_URL" \
-                -Dsonar.token="$SONAR_TOKEN"'
-              }
-            }
-        }        
+      
         stage('Deploy JAR') {
             steps {
             sh '''
