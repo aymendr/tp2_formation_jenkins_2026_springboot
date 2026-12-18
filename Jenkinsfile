@@ -14,13 +14,6 @@ pipeline {
 
     stages {
 
-        stage('Controle Couverture JaCoCo') {
-            steps {
-                sh 'mvn -B jacoco:check'
-            }
-        }        
-        
-
         stage('Test') {
             steps {
                 // Exécute les tests (si non déjà lancés) et publie les rapports XML Surefire
@@ -33,12 +26,21 @@ pipeline {
             }
         }
 
+        stage('Controle Couverture JaCoCo') {
+            steps {
+                sh 'mvn -B jacoco:check'
+            }
+        }        
+        
+
+
+
         stage('Build & Package') {
             steps {
                 sh 'mvn clean package'
             }
         }
-        
+
         stage('Archive JAR') {
             steps {
                 archiveArtifacts artifacts: 'target/*.jar',
