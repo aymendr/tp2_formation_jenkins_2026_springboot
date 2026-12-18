@@ -52,6 +52,7 @@ pipeline {
     post {
         success {
             echo 'Pipeline réussie : compilation, tests et archivage du JAR terminés.'
+            archiveArtifacts artifacts: '**/target/site/jacoco/**', allowEmptyArchive: true
         }
         failure {
             echo 'La pipeline a échoué. Vérifiez les logs ou les rapports de tests.'
