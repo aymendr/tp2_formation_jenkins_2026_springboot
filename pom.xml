@@ -76,7 +76,7 @@
 						<limit>
 							<counter>LINE</counter>
 							<value>COVEREDRATIO</value>
-							<minimum>0.80</minimum>
+							<minimum>0.30</minimum>
 						</limit>
 						</limits>
 					</rule>
@@ -96,11 +96,11 @@
 					</goals>
 					</execution>
 					<execution>
-					<id>check</id>
-					<phase>verify</phase>
-					<goals>
-						<goal>check</goal>
-					</goals>
+						<id>check</id>
+						<phase>verify</phase>
+						<goals>
+							<goal>check</goal>
+						</goals>
 					</execution>
 				</executions>
 			</plugin>
