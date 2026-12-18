@@ -49,6 +49,15 @@ pipeline {
                                  fingerprint: true
             }
         }
+        stage("build & SonarQube analysis") {
+            agent any
+            steps {
+              withSonarQubeEnv('sonarqube') {
+                sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
+                -Dsonar.projectKey=tp2_formation_jenkins_2026'
+              }
+            }
+        }        
         stage('Deploy JAR') {
             steps {
             sh '''
