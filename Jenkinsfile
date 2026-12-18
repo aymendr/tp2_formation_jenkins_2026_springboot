@@ -1,5 +1,7 @@
 pipeline {
-    agent any
+    agent{
+        label 'docker'
+    }
 
     tools {
         // Doit correspondre au nom exact déclaré dans Jenkins > Manage Jenkins > Tools > Maven
