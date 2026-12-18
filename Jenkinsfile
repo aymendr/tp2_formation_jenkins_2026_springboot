@@ -53,9 +53,19 @@ pipeline {
         success {
             echo 'Pipeline réussie : compilation, tests et archivage du JAR terminés.'
             archiveArtifacts artifacts: '**/target/site/jacoco/**', allowEmptyArchive: true
+            mail(
+                to: 'driraaymen@gmail.com',
+                subject: "[Jenkins OK] ${env.JOB_NAME} ${env.BUILD_NUMBER}"
+                body: """Le build a réussi détails: ${env.BUILD_URL}"""
+            )
         }
         failure {
             echo 'La pipeline a échoué. Vérifiez les logs ou les rapports de tests.'
+            mail(
+                to: 'driraaymen@gmail.com',
+                subject: "[Jenkins KO] ${env.JOB_NAME} ${env.BUILD_NUMBER}"
+                body: """Le build a échoué détails: ${env.BUILD_URL}"""
+            )            
         }
     }
 }
