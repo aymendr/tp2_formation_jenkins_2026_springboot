@@ -49,6 +49,31 @@ pipeline {
                                  fingerprint: true
             }
         }
+        stage('Deploy JAR') {
+            steps {
+            sh '''
+                set -e
+                DEPLOY_DIR="/home/jenkins/deployments/webapp"
+                mkdir -p "$DEPLOY_DIR"
+                cp target/*.jar "$DEPLOY_DIR/webapp-${BUILD_NUMBER}.jar"
+                ln -sfn "$DEPLOY_DIR/webapp-${BUILD_NUMBER}.jar" "$DEPLOY_DIR/webapp-current.jar"
+
+                PIDS=$(ps -eo pid,args | grep "[w]ebapp-current.jar" | awk '{print $1}' || true)
+                if [ -n "$PIDS" ]; then
+                kill $PIDS || true
+                sleep 2
+                fi
+
+                JENKINS_NODE_COOKIE=dontKillMe HUDSON_SERVER_COOKIE=dontKillMe \
+                nohup java -jar "$DEPLOY_DIR/webapp-current.jar" > "$DEPLOY_DIR/webapp.log" 2>&1 < /dev/null &
+                sleep 5
+
+                ps -eo pid,args | grep "[w]ebapp-current.jar"
+                tail -n 20 "$DEPLOY_DIR/webapp.log" || true
+            '''
+            }
+        }   
+
     }
 
     post {
