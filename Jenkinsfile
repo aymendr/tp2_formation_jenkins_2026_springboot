@@ -54,7 +54,9 @@ pipeline {
             steps {
               withSonarQubeEnv('sonarqube') {
                 sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
-                -Dsonar.projectKey=tp2_formation_jenkins_2026'
+                -Dsonar.projectKey=tp2_formation_jenkins_2026 \
+                -Dsonar.host.url="$SONAR_HOST_URL" \
+                -Dsonar.token="$SONAR_TOKEN"'
               }
             }
         }        
