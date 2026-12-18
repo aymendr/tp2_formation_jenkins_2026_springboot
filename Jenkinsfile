@@ -13,11 +13,13 @@ pipeline {
     }
 
     stages {
-        stage('Build & Package') {
+
+        stage('Controle Couverture JaCoCo') {
             steps {
-                sh 'mvn clean package'
+                sh 'mvn -B jacoco:check'
             }
-        }
+        }        
+        
 
         stage('Test') {
             steps {
@@ -31,6 +33,12 @@ pipeline {
             }
         }
 
+        stage('Build & Package') {
+            steps {
+                sh 'mvn clean package'
+            }
+        }
+        
         stage('Archive JAR') {
             steps {
                 archiveArtifacts artifacts: 'target/*.jar',
