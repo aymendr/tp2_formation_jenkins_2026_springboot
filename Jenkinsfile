@@ -34,7 +34,7 @@ pipeline {
                 sh 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:sonar \
                 -Dsonar.projectKey=tp2_formation_jenkins_2026 \
                 -Dsonar.host.url="$SONAR_HOST_URL" \
-                -Dsonar.token="$SONAR_TOKEN"'
+                -Dsonar.token="squ_3ac43f4fd0c3c38e7ed7b79493b4f9f458fd2f04"'
               }
             }
         }  
